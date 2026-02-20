@@ -1,0 +1,125 @@
+# Create-a-strong-password-
+Creating a strong password 
+
+import re
+import math
+
+print("="*60)
+print("        PASSWORD STRENGTH EVALUATION TOOL")
+print("="*60)
+
+
+def evaluate_password(password):
+    
+    length = len(password)
+    score = 0
+    feedback = []
+
+    
+    if length >= 12:
+        score += 2
+    elif length >= 8:
+        score += 1
+    else:
+        feedback.append("❌ Password is too short (Minimum 8 characters recommended).")
+
+    
+    if re.search(r"[A-Z]", password):
+        score += 1
+    else:
+        feedback.append("❌ Add uppercase letters.")
+
+    
+    if re.search(r"[a-z]", password):
+        score += 1
+    else:
+        feedback.append("❌ Add lowercase letters.")
+
+    
+    if re.search(r"[0-9]", password):
+        score += 1
+    else:
+        feedback.append("❌ Add numbers.")
+
+    
+    if re.search(r"[!@#$%^&*()_+=\-]", password):
+        score += 1
+    else:
+        feedback.append("❌ Add special symbols (!@#$ etc).")
+
+    
+    common_passwords = ["password", "123456", "admin", "qwerty"]
+    if password.lower() in common_passwords:
+        feedback.append("❌ This is a very common password (Vulnerable to Dictionary Attack).")
+        score = 0
+
+    
+    if score <= 2:
+        strength = "WEAK"
+    elif score <= 4:
+        strength = "MEDIUM"
+    else:
+        strength = "STRONG"
+
+    return strength, feedback
+
+
+def brute_force_estimate(password):
+    characters = 94   
+    combinations = characters ** len(password)
+
+    
+    guesses_per_second = 1_000_000_000
+    seconds = combinations / guesses_per_second
+
+    return seconds
+
+
+
+
+passwords = [
+    "12345",               
+    "Dhana123",           
+    "Dhana@2026",         
+    "Dh@na$Secure#2026!"  
+]
+
+print("\nTesting Multiple Passwords...\n")
+
+for pwd in passwords:
+    print("-"*50)
+    print("Password:", pwd)
+    
+    strength, feedback = evaluate_password(pwd)
+    print("Strength:", strength)
+
+    if feedback:
+        print("Suggestions:")
+        for f in feedback:
+            print(" ", f)
+    else:
+        print("✅ Good password structure.")
+
+    
+    seconds = brute_force_estimate(pwd)
+    print("Estimated brute-force time (seconds):", round(seconds, 2))
+
+print("\n" + "="*60)
+print(" BEST PRACTICES FOR STRONG PASSWORDS ")
+print("="*60)
+
+print("""
+1. Use at least 12–16 characters.
+2. Include uppercase, lowercase, numbers, and symbols.
+3. Avoid common words (prevents dictionary attacks).
+4. Do not reuse passwords.
+5. Use passphrases (Example: BlueTiger@Mountain#2026).
+6. Enable Multi-Factor Authentication (MFA).
+7. Use a Password Manager to store passwords securely.
+""")
+
+print("="*60)
+print("SUMMARY:")
+print("Longer and more complex passwords increase security.")
+print("They are harder to crack using brute force and dictionary attacks.")
+print("="*60)
